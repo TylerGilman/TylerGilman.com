@@ -72,9 +72,12 @@ def parse_frontmatter(raw: str) -> tuple[dict[str, Any], str]:
         v = v.strip()
         if v.startswith("[") and v.endswith("]"):
             meta[k] = json.loads(v)
-        elif (v.startswith('"') and v.endswith('"')) or (
-            v.startswith("'") and v.endswith("'")
-        ):
+        elif v.startswith('"') and v.endswith('"'):
+            try:
+                meta[k] = json.loads(v)
+            except Exception:
+                meta[k] = v[1:-1]
+        elif v.startswith("'") and v.endswith("'"):
             meta[k] = v[1:-1]
         else:
             meta[k] = v

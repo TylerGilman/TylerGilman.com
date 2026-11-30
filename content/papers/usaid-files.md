@@ -1,5 +1,5 @@
 ---
-title: "'Keep It Out of the Washington Post': Inside USAID's Hidden Pipeline Into Meta and YouTube"
+title: "\"Keep It Out of the Washington Post\": USAID's Paid \"Volunteer\" Flaggers at Meta and YouTube"
 subtitle: "USAID could not look like it was directly reporting speech. Internal records show it worked Meta and YouTube's C-suite instead, gatekeeping who entered their closed flagging queues and funding the 'volunteer' flaggers inside them."
 slug: usaid-files
 date: "2026-11-29"
