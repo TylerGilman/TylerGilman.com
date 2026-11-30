@@ -505,7 +505,7 @@ def build_home_page(papers: list[dict[str, Any]], build_meta: dict[str, str]) ->
   <section class="about-block">
     <h1>Tyler Gilman</h1>
     <p>
-      Software engineer and independent researcher. Studied <strong>Machine Learning at Northeastern University</strong>,
+      Software developer and independent researcher. Studied <strong>Machine Learning at Northeastern University</strong>,
       interested in <strong>fintech</strong>, <strong>AI</strong>, and <strong>Linux</strong>.
     </p>
     <p>
