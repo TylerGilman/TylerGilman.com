@@ -403,7 +403,7 @@ def layout_html(
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>© {year} Tyler Gilman</span>
+      <span>© {year} Tyler Gilman · <a href="mailto:tyler@nereus.software">tyler@nereus.software</a></span>
       <span><a href="/rss.xml">RSS</a> · <a href="https://github.com/TylerGilman/TylerGilman.com" target="_blank" rel="noopener noreferrer">Source</a></span>
     </div>
   </footer>
@@ -454,7 +454,7 @@ def build_paper_page(
       <h1>{html.escape(title)}</h1>
       <p class="article-sub">{html.escape(subtitle)}</p>
       <div class="article-byline">
-        By Tyler Gilman · {html.escape(date_str)} · {read_min} min read · Archive: <a href="{html.escape(archive_url, quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(archive_label)}</a>
+        By Tyler Gilman (<a href="mailto:tyler@nereus.software">tyler@nereus.software</a>) · {html.escape(date_str)} · {read_min} min read · Archive: <a href="{html.escape(archive_url, quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(archive_label)}</a>
       </div>
     </header>
     {article_html}
@@ -514,6 +514,7 @@ def build_home_page(papers: list[dict[str, Any]], build_meta: dict[str, str]) ->
       summaries on faith, mine included.
     </p>
     <div class="about-links">
+      <a href="mailto:tyler@nereus.software">tyler@nereus.software</a>
       <a href="https://nereus.software" target="_blank" rel="noopener noreferrer">nereus.software</a>
       <a href="https://x.com/nereus_inc" target="_blank" rel="noopener noreferrer">X (@nereus_inc)</a>
       <a href="https://github.com/TylerGilman" target="_blank" rel="noopener noreferrer">GitHub</a>
