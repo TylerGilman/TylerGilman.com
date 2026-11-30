@@ -19,8 +19,8 @@ from typing import Any
 SITE_TITLE = "Tyler Gilman"
 SITE_URL = "https://tylergilman.com"
 SITE_DESCRIPTION = (
-    "Tyler Gilman — Machine Learning (Northeastern University), fintech & AI, "
-    "primary-source investigations, and open searchable document archives."
+    "Tyler Gilman — Machine Learning (Northeastern University), fintech, AI, and Linux; "
+    "primary-source investigations and open searchable document archives."
 )
 
 ROOT = Path(__file__).resolve().parent
@@ -501,7 +501,7 @@ def build_home_page(papers: list[dict[str, Any]], build_meta: dict[str, str]) ->
       <h1>Tyler Gilman</h1>
       <p>
         Software engineer and independent researcher. Studied <strong>Machine Learning at Northeastern University</strong>;
-        focused on <strong>fintech</strong>, <strong>applied AI</strong>, and building primary-source tools for public accountability.
+        focused on <strong>fintech</strong>, <strong>AI</strong>, <strong>Linux</strong>, and building primary-source tools for public accountability.
       </p>
       <p>
         This site publishes long-form technical and investigative papers backed directly by open,
@@ -513,7 +513,7 @@ def build_home_page(papers: list[dict[str, Any]], build_meta: dict[str, str]) ->
     <table class="kv-table" aria-label="Operator metadata">
       <tbody>
         <tr><th>Education</th><td>Northeastern University — Machine Learning</td></tr>
-        <tr><th>Interests</th><td>Fintech, AI systems, information forensics, primary-source tooling</td></tr>
+        <tr><th>Interests</th><td>Fintech, AI systems, Linux, information forensics, primary-source tooling</td></tr>
         <tr><th>Company</th><td><a href="https://nereus.software" target="_blank" rel="noopener noreferrer">nereus.software</a></td></tr>
         <tr><th>X / Twitter</th><td><a href="https://x.com/nereus_inc" target="_blank" rel="noopener noreferrer">@nereus_inc</a></td></tr>
         <tr><th>GitHub</th><td><a href="https://github.com/TylerGilman" target="_blank" rel="noopener noreferrer">github.com/TylerGilman</a></td></tr>
