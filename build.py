@@ -19,7 +19,7 @@ from typing import Any
 SITE_TITLE = "Tyler Gilman"
 SITE_URL = "https://tylergilman.com"
 SITE_DESCRIPTION = (
-    "Tyler Gilman — Machine Learning (Northeastern University), fintech, AI, and Linux; "
+    "Tyler Gilman: Machine Learning (Northeastern University), fintech, AI, and Linux; "
     "primary-source investigations and open searchable document archives."
 )
 
@@ -447,7 +447,7 @@ def build_paper_page(
 
     page_url = f"{SITE_URL}/papers/{slug}/"
     full_html = layout_html(
-        title=f"{title} — {SITE_TITLE}",
+        title=f"{title} | {SITE_TITLE}",
         description=summary,
         canonical_url=page_url,
         route_label=f"/papers/{slug}/",
@@ -507,12 +507,12 @@ def build_home_page(papers: list[dict[str, Any]], build_meta: dict[str, str]) ->
         This site publishes long-form technical and investigative papers backed directly by open,
         full-text searchable source archives hosted on dedicated subdomains. Every quantitative claim
         and quotation links to the exact page, table, or timestamp in the underlying record so readers
-        do not have to trust institutional summaries—mine included.
+        do not have to trust institutional summaries, mine included.
       </p>
     </div>
     <table class="kv-table" aria-label="Operator metadata">
       <tbody>
-        <tr><th>Education</th><td>Northeastern University — Machine Learning</td></tr>
+        <tr><th>Education</th><td>Northeastern University (Machine Learning)</td></tr>
         <tr><th>Interests</th><td>Fintech, AI systems, Linux, information forensics, primary-source tooling</td></tr>
         <tr><th>Company</th><td><a href="https://nereus.software" target="_blank" rel="noopener noreferrer">nereus.software</a></td></tr>
         <tr><th>X / Twitter</th><td><a href="https://x.com/nereus_inc" target="_blank" rel="noopener noreferrer">@nereus_inc</a></td></tr>
@@ -610,7 +610,7 @@ def build_home_page(papers: list[dict[str, Any]], build_meta: dict[str, str]) ->
 </main>"""
 
     return layout_html(
-        title=f"{SITE_TITLE} — Primary-Source Investigations & Open Archives",
+        title=f"{SITE_TITLE} | Primary-Source Investigations & Open Archives",
         description=SITE_DESCRIPTION,
         canonical_url=f"{SITE_URL}/",
         route_label="/",
