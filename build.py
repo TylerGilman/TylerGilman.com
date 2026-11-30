@@ -98,7 +98,11 @@ def _split_table_row(line: str) -> list[str]:
     return [cell.strip() for cell in s.split("|")]
 
 
-def render_inline(raw: str) -> str:
+_FN_REF_RE = re.compile(r"\[\^([a-zA-Z0-9_-]+)\]")
+_FN_DEF_RE = re.compile(r"^\[\^([a-zA-Z0-9_-]+)\]:\s*(.+)$")
+
+
+def render_inline(raw: str, fn_seen: dict[str, int] | None = None) -> str:
     text = raw.replace("\x00", "")
     codes: list[str] = []
 
@@ -128,10 +132,27 @@ def render_inline(raw: str) -> str:
         return f"\x00LINK{len(links) - 1}\x00"
 
     text = _MD_LINK_RE.sub(_stash_link, text)
+
+    fns: list[str] = []
+
+    def _stash_fn(m: re.Match[str]) -> str:
+        fid = m.group(1)
+        safe_id = html.escape(fid, quote=True)
+        if fn_seen is not None:
+            fn_seen[fid] = fn_seen.get(fid, 0) + 1
+            ref_id = f"fnref-{safe_id}" if fn_seen[fid] == 1 else f"fnref-{safe_id}-{fn_seen[fid]}"
+        else:
+            ref_id = f"fnref-{safe_id}"
+        fns.append(f'<sup class="fn-sup"><a href="#fn-{safe_id}" id="{ref_id}" class="fn-ref">{safe_id}</a></sup>')
+        return f"\x00FN{len(fns) - 1}\x00"
+
+    text = _FN_REF_RE.sub(_stash_fn, text)
     text = html.escape(text, quote=False)
     text = _BOLD_RE.sub(r"<strong>\1</strong>", text)
     text = _ITALIC_RE.sub(r"<em>\1</em>", text)
 
+    for idx, fn_html in enumerate(fns):
+        text = text.replace(f"\x00FN{idx}\x00", fn_html)
     for idx, link_html in enumerate(links):
         text = text.replace(f"\x00LINK{idx}\x00", link_html)
     for idx, code_html in enumerate(codes):
@@ -206,10 +227,20 @@ def _parse_list_block(lines: list[str], start: int) -> tuple[str, int]:
 
 
 def render_markdown(md: str) -> tuple[str, list[dict[str, str]]]:
-    lines = md.splitlines()
+    raw_lines = md.splitlines()
+    lines: list[str] = []
+    footnotes: list[tuple[str, str]] = []
+    for ln in raw_lines:
+        fm = _FN_DEF_RE.match(ln.strip())
+        if fm:
+            footnotes.append((fm.group(1), fm.group(2).strip()))
+        else:
+            lines.append(ln)
+
     out: list[str] = []
     toc: list[dict[str, str]] = []
     seen_slugs: dict[str, int] = {}
+    fn_seen: dict[str, int] = {}
     i = 0
     n = len(lines)
 
@@ -272,7 +303,7 @@ def render_markdown(md: str) -> tuple[str, list[dict[str, str]]]:
                 i += 1
             out.append(
                 "<blockquote><p>"
-                + "<br>".join(render_inline(q) for q in q_lines)
+                + "<br>".join(render_inline(q, fn_seen) for q in q_lines)
                 + "</p></blockquote>"
             )
             continue
@@ -296,7 +327,24 @@ def render_markdown(md: str) -> tuple[str, list[dict[str, str]]]:
                 break
             p_lines.append(cur)
             i += 1
-        out.append(f"<p>{render_inline(' '.join(p_lines))}</p>")
+        out.append(f"<p>{render_inline(' '.join(p_lines), fn_seen)}</p>")
+
+    if footnotes:
+        toc.append({"level": "2", "id": "sources", "title": "Sources"})
+        fn_items: list[str] = []
+        for fid, ftext in footnotes:
+            safe_id = html.escape(fid, quote=True)
+            fn_items.append(
+                f'<li id="fn-{safe_id}"><span class="fn-num">[{safe_id}]</span> '
+                f'{render_inline(ftext)} '
+                f'<a href="#fnref-{safe_id}" class="fn-back" aria-label="Back to citation {safe_id}">&#8617;</a></li>'
+            )
+        out.append(
+            '<section class="sources-key" aria-label="Sources">'
+            '<h2 id="sources">Sources</h2>'
+            f'<ol class="sources-list">{"".join(fn_items)}</ol>'
+            "</section>"
+        )
 
     return "\n".join(out), toc
 
@@ -335,7 +383,7 @@ def layout_html(
   <meta name="twitter:title" content="{t_esc}">
   <meta name="twitter:description" content="{d_esc}">
   <link rel="alternate" type="application/rss+xml" title="{SITE_TITLE} RSS" href="/rss.xml">
-  <link rel="stylesheet" href="/assets/style.css?v=2">
+  <link rel="stylesheet" href="/assets/style.css?v=3">
 </head>
 <body>
   <header class="site-header">
@@ -374,7 +422,8 @@ def build_paper_page(
     summary = meta.get("summary", subtitle)
     archive_url = meta.get("archive_url", "")
     archive_label = meta.get("archive_label", "usaid.tylergilman.com")
-    plain_words = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", body_md)
+    prose_only = "\n".join(ln for ln in body_md.splitlines() if not _FN_DEF_RE.match(ln.strip()))
+    plain_words = re.sub(r"\[\^[^\]]+\]", "", re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", prose_only))
     word_count = len(plain_words.split())
     read_min = max(1, round(word_count / 230))
     cite_count = len(re.findall(r"usaid\.tylergilman\.com/doc/", body_md))
