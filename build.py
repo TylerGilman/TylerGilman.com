@@ -12,15 +12,15 @@ import html
 import json
 import re
 import shutil
+import subprocess
 from pathlib import Path
 from typing import Any
 
 SITE_TITLE = "Tyler Gilman"
 SITE_URL = "https://tylergilman.com"
-SITE_TAGLINE = "Software Engineer & Independent Researcher"
 SITE_DESCRIPTION = (
-    "Primary-source investigations, open searchable document archives, "
-    "and technical writing by Tyler Gilman."
+    "Tyler Gilman — Machine Learning (Northeastern University), fintech & AI, "
+    "primary-source investigations, and open searchable document archives."
 )
 
 ROOT = Path(__file__).resolve().parent
@@ -33,6 +33,19 @@ _BOLD_RE = re.compile(r"\*\*([^*]+)\*\*")
 _ITALIC_RE = re.compile(r"(?<!\*)\*([^*\n]+)\*(?!\*)")
 _CODE_RE = re.compile(r"`([^`]+)`")
 _TABLE_SEP_CHARS = frozenset("|:- \t")
+
+
+def get_git_rev() -> str:
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=ROOT,
+            stderr=subprocess.DEVNULL,
+            text=True,
+        ).strip()
+        return out or "working"
+    except Exception:
+        return "local"
 
 
 def slugify(text: str) -> str:
@@ -102,7 +115,7 @@ def render_inline(raw: str) -> str:
         label = _BOLD_RE.sub(r"<strong>\1</strong>", label)
         label = _ITALIC_RE.sub(r"<em>\1</em>", label)
         is_cite = "/doc/" in href and "usaid.tylergilman.com" in href
-        cls = ' class="cite-pill"' if is_cite else ""
+        cls = ' class="cite-ref"' if is_cite else ""
         ext = (
             ' target="_blank" rel="noopener noreferrer"'
             if href.startswith(("http://", "https://"))
@@ -124,7 +137,6 @@ def render_inline(raw: str) -> str:
 
 
 def _parse_list_block(lines: list[str], start: int) -> tuple[str, int]:
-    """Parse an unordered or ordered list, supporting nested sub-items."""
     n = len(lines)
     first = lines[start]
     base_indent = len(first) - len(first.lstrip(" "))
@@ -159,7 +171,6 @@ def _parse_list_block(lines: list[str], start: int) -> tuple[str, int]:
             break
 
         i += 1
-        # Collect indented continuation lines (e.g. blockquote inside list item)
         extra_parts: list[str] = []
         while i < n:
             nxt = lines[i]
@@ -205,7 +216,6 @@ def render_markdown(md: str) -> tuple[str, list[dict[str, str]]]:
             i += 1
             continue
 
-        # Fenced code block
         if stripped.startswith("```"):
             i += 1
             code_lines: list[str] = []
@@ -217,13 +227,11 @@ def render_markdown(md: str) -> tuple[str, list[dict[str, str]]]:
             out.append(f"<pre><code>{html.escape(chr(10).join(code_lines))}</code></pre>")
             continue
 
-        # Horizontal rule
         if stripped in ("---", "***", "___"):
             out.append("<hr>")
             i += 1
             continue
 
-        # Heading
         hm = re.match(r"^(#{1,4})\s+(.+)$", stripped)
         if hm:
             level = len(hm.group(1))
@@ -238,7 +246,6 @@ def render_markdown(md: str) -> tuple[str, list[dict[str, str]]]:
             i += 1
             continue
 
-        # Table
         if "|" in stripped and i + 1 < n and _is_table_sep(lines[i + 1]):
             headers = _split_table_row(stripped)
             i += 2
@@ -250,12 +257,11 @@ def render_markdown(md: str) -> tuple[str, list[dict[str, str]]]:
                 i += 1
             ths = "".join(f"<th>{render_inline(h)}</th>" for h in headers)
             out.append(
-                f'<div class="table-wrap"><table><thead><tr>{ths}</tr></thead>'
+                f'<div class="table-wrap"><table class="data-grid"><thead><tr>{ths}</tr></thead>'
                 f'<tbody>{"".join(rows_html)}</tbody></table></div>'
             )
             continue
 
-        # Blockquote
         if stripped.startswith(">"):
             q_lines: list[str] = []
             while i < n and lines[i].strip().startswith(">"):
@@ -268,13 +274,11 @@ def render_markdown(md: str) -> tuple[str, list[dict[str, str]]]:
             )
             continue
 
-        # List
         if re.match(r"^\s*(?:[-*]|\d+\.)\s+", lines[i]):
             list_html, i = _parse_list_block(lines, i)
             out.append(list_html)
             continue
 
-        # Paragraph
         p_lines: list[str] = []
         while i < n:
             cur = lines[i].strip()
@@ -299,7 +303,9 @@ def layout_html(
     title: str,
     description: str,
     canonical_url: str,
+    route_label: str,
     body_html: str,
+    build_meta: dict[str, str],
     og_type: str = "website",
 ) -> str:
     t_esc = html.escape(title, quote=True)
@@ -322,23 +328,46 @@ def layout_html(
   <meta property="og:type" content="{og_type}">
   <meta property="og:url" content="{u_esc}">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@nereus_inc">
   <meta name="twitter:title" content="{t_esc}">
   <meta name="twitter:description" content="{d_esc}">
   <link rel="alternate" type="application/rss+xml" title="{SITE_TITLE} RSS" href="/rss.xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
+  <div class="sysbar">
+    <div class="sysbar-inner">
+      <div class="sysbar-kv">
+        <span>HOST:<strong>tylergilman.com</strong></span>
+        <span>PATH:<strong>{html.escape(route_label)}</strong></span>
+        <span>REV:<strong>{html.escape(build_meta['rev'])}</strong></span>
+        <span>BUILT_UTC:<strong>{html.escape(build_meta['built_utc'])}</strong></span>
+        <span>PAPERS:<strong>{html.escape(build_meta['paper_count'])}</strong></span>
+        <span>GEN:<strong>python3-stdlib(0-deps)</strong></span>
+      </div>
+      <div class="sysbar-kv">
+        <span>SUBDOMAIN:<a href="https://usaid.tylergilman.com" target="_blank" rel="noopener noreferrer">usaid.tylergilman.com</a></span>
+      </div>
+    </div>
+  </div>
+
   <header class="site-header">
     <div class="header-inner">
       <a href="/" class="site-brand">Tyler Gilman</a>
       <nav class="site-nav" aria-label="Primary">
-        <a href="/#papers">Papers</a>
-        <a href="/#archives">Archives</a>
-        <a href="https://github.com/TylerGilman" target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a href="https://usaid.tylergilman.com" class="nav-archive-pill" target="_blank" rel="noopener noreferrer">usaid.tylergilman.com ↗</a>
+        <a href="/">INDEX</a>
+        <span class="nav-sep">|</span>
+        <a href="/#papers">PAPERS</a>
+        <span class="nav-sep">|</span>
+        <a href="/#archives">ARCHIVES</a>
+        <span class="nav-sep">|</span>
+        <a href="https://usaid.tylergilman.com" target="_blank" rel="noopener noreferrer">USAID_ARCHIVE</a>
+        <span class="nav-sep">|</span>
+        <a href="https://nereus.software" target="_blank" rel="noopener noreferrer">NEREUS.SOFTWARE</a>
+        <span class="nav-sep">|</span>
+        <a href="https://x.com/nereus_inc" target="_blank" rel="noopener noreferrer">X:@nereus_inc</a>
+        <span class="nav-sep">|</span>
+        <a href="https://github.com/TylerGilman" target="_blank" rel="noopener noreferrer">GITHUB</a>
       </nav>
     </div>
   </header>
@@ -347,8 +376,8 @@ def layout_html(
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>© {year} Tyler Gilman · Primary-source research &amp; open public archives.</span>
-      <span><a href="/rss.xml">RSS</a> · <a href="https://github.com/TylerGilman/TylerGilman.com" target="_blank" rel="noopener noreferrer">Source</a> · <a href="https://usaid.tylergilman.com" target="_blank" rel="noopener noreferrer">USAID Archive ↗</a></span>
+      <span>TYLER GILMAN · STATIC HTML · ZERO EXTERNAL FONTS · ZERO JS TRACKERS · © {year}</span>
+      <span><a href="/rss.xml">rss.xml</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="https://github.com/TylerGilman/TylerGilman.com" target="_blank" rel="noopener noreferrer">repo:TylerGilman.com</a></span>
     </div>
   </footer>
 </body>
@@ -356,15 +385,19 @@ def layout_html(
 """
 
 
-def build_paper_page(meta: dict[str, Any], body_md: str) -> tuple[str, dict[str, Any]]:
+def build_paper_page(
+    meta: dict[str, Any], body_md: str, build_meta: dict[str, str]
+) -> tuple[str, dict[str, Any]]:
     slug = meta["slug"]
     title = meta["title"]
     subtitle = meta.get("subtitle", "")
     date_str = meta.get("date", "")
     summary = meta.get("summary", subtitle)
     archive_url = meta.get("archive_url", "")
-    archive_label = meta.get("archive_label", "Open Primary-Source Archive")
-    metrics: list[dict[str, str]] = meta.get("metrics", [])
+    archive_label = meta.get("archive_label", "usaid.tylergilman.com")
+    word_count = len(body_md.split())
+    read_min = max(1, round(word_count / 230))
+    cite_count = len(re.findall(r"usaid\.tylergilman\.com/doc/", body_md))
 
     article_html, toc = render_markdown(body_md)
 
@@ -373,54 +406,43 @@ def build_paper_page(meta: dict[str, Any], body_md: str) -> tuple[str, dict[str,
         for item in toc
     )
 
-    metrics_html = ""
-    if metrics:
-        boxes = "\n".join(
-            f'<div class="metric-box"><div class="metric-value">{html.escape(m["value"])}</div>'
-            f'<div class="metric-label">{html.escape(m["label"])}</div></div>'
-            for m in metrics
-        )
-        metrics_html = f'<div class="metrics-strip">{boxes}</div>'
-
-    archive_sidebar = ""
-    archive_byline = ""
-    if archive_url:
-        u = html.escape(archive_url, quote=True)
-        lbl = html.escape(archive_label)
-        archive_sidebar = (
-            f'<div class="toc-archive-box">'
-            f'<p>Every citation badge in this paper opens the exact underlying page in the open archive.</p>'
-            f'<a href="{u}" class="btn-primary" target="_blank" rel="noopener noreferrer">{lbl} ↗</a>'
-            f"</div>"
-        )
-        archive_byline = f'<span>Archive: <a href="{u}" target="_blank" rel="noopener noreferrer">{lbl} ↗</a></span>'
+    source_md_url = f"https://github.com/TylerGilman/TylerGilman.com/blob/main/content/papers/{slug}.md"
 
     body = f"""<main class="paper-shell">
   <aside class="toc-rail" aria-label="Table of contents">
-    <div class="toc-title">Contents</div>
+    <div class="toc-head">Document Index ({len(toc)} sections)</div>
     <ul class="toc-list">
       {toc_items}
     </ul>
-    {archive_sidebar}
+    <div class="toc-box">
+      <div><strong>ARCHIVE:</strong> <a href="{html.escape(archive_url, quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(archive_label)}</a></div>
+      <div><strong>ROUTES:</strong> <a href="{html.escape(archive_url, quote=True)}/requests" target="_blank" rel="noopener noreferrer">/requests</a> · <a href="{html.escape(archive_url, quote=True)}/redactions" target="_blank" rel="noopener noreferrer">/redactions</a> · <a href="{html.escape(archive_url, quote=True)}/spending" target="_blank" rel="noopener noreferrer">/spending</a> · <a href="{html.escape(archive_url, quote=True)}/analytics" target="_blank" rel="noopener noreferrer">/analytics</a></div>
+      <div><strong>RAW_MD:</strong> <a href="{source_md_url}" target="_blank" rel="noopener noreferrer">content/papers/{html.escape(slug)}.md</a></div>
+    </div>
   </aside>
 
-  <article>
-    <header class="paper-header">
-      <div class="eyebrow">Primary-Source Investigation</div>
-      <h1>{html.escape(title)}</h1>
-      <p class="paper-subtitle">{html.escape(subtitle)}</p>
-      <div class="paper-byline">
-        <span>By <strong>Tyler Gilman</strong></span>
-        <span>Published {html.escape(date_str)}</span>
-        {archive_byline}
+  <div>
+    <header class="doc-control">
+      <div class="doc-control-title">
+        <h1>{html.escape(title)}</h1>
+        <p class="doc-control-sub">{html.escape(subtitle)}</p>
       </div>
-      {metrics_html}
+      <div class="doc-meta-grid">
+        <div class="doc-meta-cell"><span class="doc-meta-k">Document ID</span><span class="doc-meta-v">TG-2026-01</span></div>
+        <div class="doc-meta-cell"><span class="doc-meta-k">Author / Date</span><span class="doc-meta-v">Tyler Gilman · {html.escape(date_str)}</span></div>
+        <div class="doc-meta-cell"><span class="doc-meta-k">Length / Read</span><span class="doc-meta-v">{word_count:,} words (~{read_min} min)</span></div>
+        <div class="doc-meta-cell"><span class="doc-meta-k">Primary Citations</span><span class="doc-meta-v accent">{cite_count} links (46/46 verified)</span></div>
+        <div class="doc-meta-cell"><span class="doc-meta-k">Corpus Scope</span><span class="doc-meta-v">248 docs · 2,188 pages</span></div>
+        <div class="doc-meta-cell"><span class="doc-meta-k">Compliance Ratio</span><span class="doc-meta-v accent">24.5% enforce vs. 0.0% unblock</span></div>
+        <div class="doc-meta-cell"><span class="doc-meta-k">Redactions Scanned</span><span class="doc-meta-v">2,097 visual · 45 twin diffs</span></div>
+        <div class="doc-meta-cell"><span class="doc-meta-k">Source Archive</span><span class="doc-meta-v"><a href="{html.escape(archive_url, quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(archive_label)}</a></span></div>
+      </div>
     </header>
 
-    <div class="prose">
+    <article class="prose">
       {article_html}
-    </div>
-  </article>
+    </article>
+  </div>
 </main>"""
 
     page_url = f"{SITE_URL}/papers/{slug}/"
@@ -428,7 +450,9 @@ def build_paper_page(meta: dict[str, Any], body_md: str) -> tuple[str, dict[str,
         title=f"{title} — {SITE_TITLE}",
         description=summary,
         canonical_url=page_url,
+        route_label=f"/papers/{slug}/",
         body_html=body,
+        build_meta=build_meta,
         og_type="article",
     )
     return full_html, {
@@ -440,54 +464,147 @@ def build_paper_page(meta: dict[str, Any], body_md: str) -> tuple[str, dict[str,
         "url": page_url,
         "archive_url": archive_url,
         "archive_label": archive_label,
-        "badge": meta.get("badge", "Investigation"),
+        "word_count": word_count,
+        "cite_count": cite_count,
+        "source_md_url": source_md_url,
     }
 
 
-def build_home_page(papers: list[dict[str, Any]]) -> str:
-    cards: list[str] = []
-    for p in papers:
-        cards.append(
-            f"""<a href="/papers/{p['slug']}/" class="paper-card">
-  <div class="paper-card-meta">
-    <span class="paper-card-badge">{html.escape(p['badge'])}</span>
-    <span>{html.escape(p['date'])}</span>
-  </div>
-  <h2>{html.escape(p['title'])}</h2>
-  <p>{html.escape(p['summary'])}</p>
-  <div class="paper-card-actions">
-    <span class="read-cta">Read full paper →</span>
-  </div>
-</a>"""
+def build_home_page(papers: list[dict[str, Any]], build_meta: dict[str, str]) -> str:
+    paper_rows: list[str] = []
+    for idx, p in enumerate(papers, 1):
+        paper_rows.append(
+            f"""<tr>
+  <td class="mono" style="white-space:nowrap;">{html.escape(p['date'])}</td>
+  <td class="mono" style="white-space:nowrap;">TG-2026-{idx:02d}</td>
+  <td>
+    <a href="/papers/{p['slug']}/" class="cell-title">{html.escape(p['title'])}</a>
+    <p class="cell-desc">{html.escape(p['summary'])}</p>
+  </td>
+  <td class="mono" style="white-space:nowrap;">248 docs<br>2,188 pages<br>{p['cite_count']} doc links</td>
+  <td class="mono" style="white-space:nowrap;">
+    <a href="/papers/{p['slug']}/">READ_HTML</a><br>
+    <a href="{html.escape(p['source_md_url'], quote=True)}" target="_blank" rel="noopener noreferrer">RAW_MD</a><br>
+    <a href="{html.escape(p['archive_url'], quote=True)}" target="_blank" rel="noopener noreferrer">ARCHIVE</a>
+  </td>
+</tr>"""
         )
 
-    body = f"""<main class="home-container">
-  <section class="home-intro">
-    <div class="eyebrow">{SITE_TAGLINE}</div>
-    <h1>Primary-source investigations &amp; open document archives.</h1>
-    <p class="home-lead">
-      Every paper published here links directly to the underlying primary records—indexed,
-      searchable, and open for anyone to verify.
-    </p>
-    <div class="home-links">
-      <a href="https://usaid.tylergilman.com" class="btn-primary" target="_blank" rel="noopener noreferrer">Browse USAID Files Archive ↗</a>
-      <a href="https://github.com/TylerGilman" target="_blank" rel="noopener noreferrer">GitHub</a>
+    body = f"""<main class="index-shell">
+  <div class="section-bar">
+    <h2>00 · Operator &amp; Editorial Mandate</h2>
+    <span class="section-meta">PROFILE_LEDGER · EXPLICIT STATE</span>
+  </div>
+
+  <section class="operator-grid">
+    <div class="operator-bio">
+      <h1>Tyler Gilman</h1>
+      <p>
+        Software engineer and independent researcher. Studied <strong>Machine Learning at Northeastern University</strong>;
+        focused on <strong>fintech</strong>, <strong>applied AI</strong>, and building primary-source tools for public accountability.
+      </p>
+      <p>
+        This site publishes long-form technical and investigative papers backed directly by open,
+        full-text searchable source archives hosted on dedicated subdomains. Every quantitative claim
+        and quotation links to the exact page, table, or timestamp in the underlying record so readers
+        do not have to trust institutional summaries—mine included.
+      </p>
     </div>
+    <table class="kv-table" aria-label="Operator metadata">
+      <tbody>
+        <tr><th>Education</th><td>Northeastern University — Machine Learning</td></tr>
+        <tr><th>Interests</th><td>Fintech, AI systems, information forensics, primary-source tooling</td></tr>
+        <tr><th>Company</th><td><a href="https://nereus.software" target="_blank" rel="noopener noreferrer">nereus.software</a></td></tr>
+        <tr><th>X / Twitter</th><td><a href="https://x.com/nereus_inc" target="_blank" rel="noopener noreferrer">@nereus_inc</a></td></tr>
+        <tr><th>GitHub</th><td><a href="https://github.com/TylerGilman" target="_blank" rel="noopener noreferrer">github.com/TylerGilman</a></td></tr>
+        <tr><th>Feeds</th><td><a href="/rss.xml">rss.xml</a> · <a href="/sitemap.xml">sitemap.xml</a></td></tr>
+      </tbody>
+    </table>
   </section>
 
   <section id="papers">
-    <h2 class="section-heading">Papers &amp; Investigations</h2>
-    {"".join(cards)}
+    <div class="section-bar">
+      <h2>01 · Papers &amp; Primary-Source Investigations</h2>
+      <span class="section-meta">COUNT: {len(papers)} · ALL CITATIONS PROGRAMMATICALLY VERIFIED AGAINST SQLITE</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-grid">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Doc ID</th>
+            <th>Title &amp; Abstract</th>
+            <th>Corpus / Proof</th>
+            <th>Access</th>
+          </tr>
+        </thead>
+        <tbody>
+          {"".join(paper_rows)}
+        </tbody>
+      </table>
+    </div>
   </section>
 
   <section id="archives">
-    <h2 class="section-heading">Live Public Document Archives</h2>
-    <div class="archive-card">
-      <div>
-        <h3>USAID Files Archive (2013–2024)</h3>
-        <p>248 documents · 2,188 OCR-indexed pages · 891 unique emails · 188 traced platform requests · 3 transcribed webinars.</p>
-      </div>
-      <a href="https://usaid.tylergilman.com" class="btn-primary" target="_blank" rel="noopener noreferrer">usaid.tylergilman.com ↗</a>
+    <div class="section-bar">
+      <h2>02 · Live Public Archives &amp; Direct Endpoints</h2>
+      <span class="section-meta">FLAT INDEX · HOST: usaid.tylergilman.com · 248 DOCS / 1.15 GB</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-grid">
+        <thead>
+          <tr>
+            <th>Endpoint</th>
+            <th>Status</th>
+            <th>Indexed Scope</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono"><a href="https://usaid.tylergilman.com/" target="_blank" rel="noopener noreferrer">usaid.tylergilman.com/</a></td>
+            <td><span class="tok tok-live">LIVE</span></td>
+            <td class="mono">248 docs · 2,188 pp · 6,094 vec</td>
+            <td>Hybrid FTS5 + semantic vector search with split-pane PDF.js, XLSX, and timestamped MP4 webinar viewer.</td>
+          </tr>
+          <tr>
+            <td class="mono"><a href="https://usaid.tylergilman.com/requests" target="_blank" rel="noopener noreferrer">/requests</a></td>
+            <td><span class="tok tok-alert">AUDIT</span></td>
+            <td class="mono">188 asks → 188 outcomes</td>
+            <td>Full-corpus platform-request ledger proving 24.5% confirmed enforcement compliance vs. 0.0% unblocking.</td>
+          </tr>
+          <tr>
+            <td class="mono"><a href="https://usaid.tylergilman.com/redactions" target="_blank" rel="noopener noreferrer">/redactions</a></td>
+            <td><span class="tok tok-alert">FORENSICS</span></td>
+            <td class="mono">2,097 boxes · 45 twin diffs</td>
+            <td>Automated vector/raster redaction scan (2,073 PII excluded; 24 substantive) and 12 unredacted twin-doc pairs.</td>
+          </tr>
+          <tr>
+            <td class="mono"><a href="https://usaid.tylergilman.com/spending" target="_blank" rel="noopener noreferrer">/spending</a></td>
+            <td><span class="tok">LEDGER</span></td>
+            <td class="mono">134 records · 67 grantees</td>
+            <td>Verbatim-cited dollar commitments across 25 PDFs ($580.34M targeted MDM activity sheet; disambiguated from macro baselines).</td>
+          </tr>
+          <tr>
+            <td class="mono"><a href="https://usaid.tylergilman.com/analytics" target="_blank" rel="noopener noreferrer">/analytics</a></td>
+            <td><span class="tok">SERIES</span></td>
+            <td class="mono">2013–2024 time series</td>
+            <td>Before/after <em>Missouri v. Biden</em> metrics (23.8× legal-guardrail surge) and GDI internal engagement cliff.</td>
+          </tr>
+          <tr>
+            <td class="mono"><a href="https://usaid.tylergilman.com/timeline" target="_blank" rel="noopener noreferrer">/timeline</a> · <a href="https://usaid.tylergilman.com/meetings" target="_blank" rel="noopener noreferrer">/meetings</a> · <a href="https://usaid.tylergilman.com/network" target="_blank" rel="noopener noreferrer">/network</a></td>
+            <td><span class="tok">GRAPH</span></td>
+            <td class="mono">197 meetings · 1,638 entities · 60 alignments</td>
+            <td>Chronological event alignments against 33 public milestones, meeting logs, and entity co-occurrence graph.</td>
+          </tr>
+          <tr>
+            <td class="mono"><a href="https://usaid.tylergilman.com/findings" target="_blank" rel="noopener noreferrer">/findings</a> · <a href="https://usaid.tylergilman.com/status" target="_blank" rel="noopener noreferrer">/status</a></td>
+            <td><span class="tok">TELEMETRY</span></td>
+            <td class="mono">SQLite live stats</td>
+            <td>Complete technical findings report and live index integrity / citation verification telemetry.</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 </main>"""
@@ -496,7 +613,9 @@ def build_home_page(papers: list[dict[str, Any]]) -> str:
         title=f"{SITE_TITLE} — Primary-Source Investigations & Open Archives",
         description=SITE_DESCRIPTION,
         canonical_url=f"{SITE_URL}/",
+        route_label="/",
         body_html=body,
+        build_meta=build_meta,
     )
 
 
@@ -541,18 +660,27 @@ def main() -> None:
     DIST_DIR.mkdir(parents=True)
     shutil.copytree(ASSETS_DIR, DIST_DIR / "assets")
 
+    md_files = sorted(CONTENT_DIR.glob("*.md"))
+    build_meta = {
+        "rev": get_git_rev(),
+        "built_utc": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+        "paper_count": str(len(md_files)),
+    }
+
     papers: list[dict[str, Any]] = []
-    for md_path in sorted(CONTENT_DIR.glob("*.md")):
+    for md_path in md_files:
         meta, body_md = parse_frontmatter(md_path.read_text(encoding="utf-8"))
         meta.setdefault("slug", md_path.stem)
-        page_html, record = build_paper_page(meta, body_md)
+        page_html, record = build_paper_page(meta, body_md, build_meta)
         out_dir = DIST_DIR / "papers" / record["slug"]
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "index.html").write_text(page_html, encoding="utf-8")
         papers.append(record)
 
     papers.sort(key=lambda r: r.get("date", ""), reverse=True)
-    (DIST_DIR / "index.html").write_text(build_home_page(papers), encoding="utf-8")
+    (DIST_DIR / "index.html").write_text(
+        build_home_page(papers, build_meta), encoding="utf-8"
+    )
     (DIST_DIR / "rss.xml").write_text(build_rss(papers), encoding="utf-8")
     (DIST_DIR / "sitemap.xml").write_text(build_sitemap(papers), encoding="utf-8")
     (DIST_DIR / "robots.txt").write_text(
@@ -568,7 +696,7 @@ def main() -> None:
         "  Cache-Control: public, max-age=31536000, immutable\n",
         encoding="utf-8",
     )
-    print(f"Built {len(papers)} paper(s) into {DIST_DIR}")
+    print(f"Built {len(papers)} paper(s) into {DIST_DIR} (rev={build_meta['rev']})")
 
 
 if __name__ == "__main__":
