@@ -335,39 +335,15 @@ def layout_html(
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
-  <div class="sysbar">
-    <div class="sysbar-inner">
-      <div class="sysbar-kv">
-        <span>HOST:<strong>tylergilman.com</strong></span>
-        <span>PATH:<strong>{html.escape(route_label)}</strong></span>
-        <span>REV:<strong>{html.escape(build_meta['rev'])}</strong></span>
-        <span>BUILT_UTC:<strong>{html.escape(build_meta['built_utc'])}</strong></span>
-        <span>PAPERS:<strong>{html.escape(build_meta['paper_count'])}</strong></span>
-        <span>GEN:<strong>python3-stdlib(0-deps)</strong></span>
-      </div>
-      <div class="sysbar-kv">
-        <span>SUBDOMAIN:<a href="https://usaid.tylergilman.com" target="_blank" rel="noopener noreferrer">usaid.tylergilman.com</a></span>
-      </div>
-    </div>
-  </div>
-
   <header class="site-header">
     <div class="header-inner">
       <a href="/" class="site-brand">Tyler Gilman</a>
       <nav class="site-nav" aria-label="Primary">
-        <a href="/">INDEX</a>
-        <span class="nav-sep">|</span>
-        <a href="/#papers">PAPERS</a>
-        <span class="nav-sep">|</span>
-        <a href="/#archives">ARCHIVES</a>
-        <span class="nav-sep">|</span>
-        <a href="https://usaid.tylergilman.com" target="_blank" rel="noopener noreferrer">USAID_ARCHIVE</a>
-        <span class="nav-sep">|</span>
-        <a href="https://nereus.software" target="_blank" rel="noopener noreferrer">NEREUS.SOFTWARE</a>
-        <span class="nav-sep">|</span>
-        <a href="https://x.com/nereus_inc" target="_blank" rel="noopener noreferrer">X:@nereus_inc</a>
-        <span class="nav-sep">|</span>
-        <a href="https://github.com/TylerGilman" target="_blank" rel="noopener noreferrer">GITHUB</a>
+        <a href="/">Writing</a>
+        <a href="https://usaid.tylergilman.com" target="_blank" rel="noopener noreferrer">USAID Archive</a>
+        <a href="https://nereus.software" target="_blank" rel="noopener noreferrer">nereus.software</a>
+        <a href="https://x.com/nereus_inc" target="_blank" rel="noopener noreferrer">X</a>
+        <a href="https://github.com/TylerGilman" target="_blank" rel="noopener noreferrer">GitHub</a>
       </nav>
     </div>
   </header>
@@ -376,8 +352,8 @@ def layout_html(
 
   <footer class="site-footer">
     <div class="footer-inner">
-      <span>TYLER GILMAN · STATIC HTML · ZERO EXTERNAL FONTS · ZERO JS TRACKERS · © {year}</span>
-      <span><a href="/rss.xml">rss.xml</a> · <a href="/sitemap.xml">sitemap.xml</a> · <a href="https://github.com/TylerGilman/TylerGilman.com" target="_blank" rel="noopener noreferrer">repo:TylerGilman.com</a></span>
+      <span>© {year} Tyler Gilman</span>
+      <span><a href="/rss.xml">RSS</a> · <a href="https://github.com/TylerGilman/TylerGilman.com" target="_blank" rel="noopener noreferrer">Source</a></span>
     </div>
   </footer>
 </body>
@@ -395,7 +371,8 @@ def build_paper_page(
     summary = meta.get("summary", subtitle)
     archive_url = meta.get("archive_url", "")
     archive_label = meta.get("archive_label", "usaid.tylergilman.com")
-    word_count = len(body_md.split())
+    plain_words = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", body_md)
+    word_count = len(plain_words.split())
     read_min = max(1, round(word_count / 230))
     cite_count = len(re.findall(r"usaid\.tylergilman\.com/doc/", body_md))
 
@@ -410,39 +387,26 @@ def build_paper_page(
 
     body = f"""<main class="paper-shell">
   <aside class="toc-rail" aria-label="Table of contents">
-    <div class="toc-head">Document Index ({len(toc)} sections)</div>
+    <div class="toc-head">Contents</div>
     <ul class="toc-list">
       {toc_items}
     </ul>
-    <div class="toc-box">
-      <div><strong>ARCHIVE:</strong> <a href="{html.escape(archive_url, quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(archive_label)}</a></div>
-      <div><strong>ROUTES:</strong> <a href="{html.escape(archive_url, quote=True)}/requests" target="_blank" rel="noopener noreferrer">/requests</a> · <a href="{html.escape(archive_url, quote=True)}/redactions" target="_blank" rel="noopener noreferrer">/redactions</a> · <a href="{html.escape(archive_url, quote=True)}/spending" target="_blank" rel="noopener noreferrer">/spending</a> · <a href="{html.escape(archive_url, quote=True)}/analytics" target="_blank" rel="noopener noreferrer">/analytics</a></div>
-      <div><strong>RAW_MD:</strong> <a href="{source_md_url}" target="_blank" rel="noopener noreferrer">content/papers/{html.escape(slug)}.md</a></div>
+    <div class="toc-archive">
+      Primary sources:<br>
+      <a href="{html.escape(archive_url, quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(archive_label)}</a>
     </div>
   </aside>
 
-  <div>
-    <header class="doc-control">
-      <div class="doc-control-title">
-        <h1>{html.escape(title)}</h1>
-        <p class="doc-control-sub">{html.escape(subtitle)}</p>
-      </div>
-      <div class="doc-meta-grid">
-        <div class="doc-meta-cell"><span class="doc-meta-k">Document ID</span><span class="doc-meta-v">TG-2026-01</span></div>
-        <div class="doc-meta-cell"><span class="doc-meta-k">Author / Date</span><span class="doc-meta-v">Tyler Gilman · {html.escape(date_str)}</span></div>
-        <div class="doc-meta-cell"><span class="doc-meta-k">Length / Read</span><span class="doc-meta-v">{word_count:,} words (~{read_min} min)</span></div>
-        <div class="doc-meta-cell"><span class="doc-meta-k">Primary Citations</span><span class="doc-meta-v accent">{cite_count} links (46/46 verified)</span></div>
-        <div class="doc-meta-cell"><span class="doc-meta-k">Corpus Scope</span><span class="doc-meta-v">248 docs · 2,188 pages</span></div>
-        <div class="doc-meta-cell"><span class="doc-meta-k">Compliance Ratio</span><span class="doc-meta-v accent">24.5% enforce vs. 0.0% unblock</span></div>
-        <div class="doc-meta-cell"><span class="doc-meta-k">Redactions Scanned</span><span class="doc-meta-v">2,097 visual · 45 twin diffs</span></div>
-        <div class="doc-meta-cell"><span class="doc-meta-k">Source Archive</span><span class="doc-meta-v"><a href="{html.escape(archive_url, quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(archive_label)}</a></span></div>
+  <article class="prose">
+    <header class="article-head">
+      <h1>{html.escape(title)}</h1>
+      <p class="article-sub">{html.escape(subtitle)}</p>
+      <div class="article-byline">
+        By Tyler Gilman · {html.escape(date_str)} · {read_min} min read · Archive: <a href="{html.escape(archive_url, quote=True)}" target="_blank" rel="noopener noreferrer">{html.escape(archive_label)}</a>
       </div>
     </header>
-
-    <article class="prose">
-      {article_html}
-    </article>
-  </div>
+    {article_html}
+  </article>
 </main>"""
 
     page_url = f"{SITE_URL}/papers/{slug}/"
@@ -471,140 +435,61 @@ def build_paper_page(
 
 
 def build_home_page(papers: list[dict[str, Any]], build_meta: dict[str, str]) -> str:
-    paper_rows: list[str] = []
-    for idx, p in enumerate(papers, 1):
-        paper_rows.append(
-            f"""<tr>
-  <td class="mono" style="white-space:nowrap;">{html.escape(p['date'])}</td>
-  <td class="mono" style="white-space:nowrap;">TG-2026-{idx:02d}</td>
-  <td>
-    <a href="/papers/{p['slug']}/" class="cell-title">{html.escape(p['title'])}</a>
-    <p class="cell-desc">{html.escape(p['summary'])}</p>
-  </td>
-  <td class="mono" style="white-space:nowrap;">248 docs<br>2,188 pages<br>{p['cite_count']} doc links</td>
-  <td class="mono" style="white-space:nowrap;">
-    <a href="/papers/{p['slug']}/">READ_HTML</a><br>
-    <a href="{html.escape(p['source_md_url'], quote=True)}" target="_blank" rel="noopener noreferrer">RAW_MD</a><br>
-    <a href="{html.escape(p['archive_url'], quote=True)}" target="_blank" rel="noopener noreferrer">ARCHIVE</a>
-  </td>
-</tr>"""
+    paper_items: list[str] = []
+    for p in papers:
+        paper_items.append(
+            f"""<li class="paper-item">
+  <div class="paper-item-meta">{html.escape(p['date'])} · {p['cite_count']} primary-source citations</div>
+  <a href="/papers/{p['slug']}/" class="paper-item-title">{html.escape(p['title'])}</a>
+  <p class="paper-item-summary">{html.escape(p['summary'])}</p>
+  <div class="paper-item-links">
+    <a href="/papers/{p['slug']}/">Read paper</a>
+    <a href="{html.escape(p['archive_url'], quote=True)}" target="_blank" rel="noopener noreferrer">Browse source archive ({html.escape(p['archive_label'])})</a>
+  </div>
+</li>"""
         )
 
     body = f"""<main class="index-shell">
-  <div class="section-bar">
-    <h2>00 · Operator &amp; Editorial Mandate</h2>
-    <span class="section-meta">PROFILE_LEDGER · EXPLICIT STATE</span>
-  </div>
-
-  <section class="operator-grid">
-    <div class="operator-bio">
-      <h1>Tyler Gilman</h1>
-      <p>
-        Software engineer and independent researcher. Studied <strong>Machine Learning at Northeastern University</strong>;
-        focused on <strong>fintech</strong>, <strong>AI</strong>, <strong>Linux</strong>, and building primary-source tools for public accountability.
-      </p>
-      <p>
-        This site publishes long-form technical and investigative papers backed directly by open,
-        full-text searchable source archives hosted on dedicated subdomains. Every quantitative claim
-        and quotation links to the exact page, table, or timestamp in the underlying record so readers
-        do not have to trust institutional summaries, mine included.
-      </p>
+  <section class="about-block">
+    <h1>Tyler Gilman</h1>
+    <p>
+      Software engineer and independent researcher. Studied <strong>Machine Learning at Northeastern University</strong>,
+      interested in <strong>fintech</strong>, <strong>AI</strong>, and <strong>Linux</strong>.
+    </p>
+    <p>
+      This site publishes primary-source investigations paired directly with open, searchable document archives.
+      Every factual claim links straight to the underlying page so readers do not have to take institutional
+      summaries on faith, mine included.
+    </p>
+    <div class="about-links">
+      <a href="https://nereus.software" target="_blank" rel="noopener noreferrer">nereus.software</a>
+      <a href="https://x.com/nereus_inc" target="_blank" rel="noopener noreferrer">X (@nereus_inc)</a>
+      <a href="https://github.com/TylerGilman" target="_blank" rel="noopener noreferrer">GitHub</a>
     </div>
-    <table class="kv-table" aria-label="Operator metadata">
-      <tbody>
-        <tr><th>Education</th><td>Northeastern University (Machine Learning)</td></tr>
-        <tr><th>Interests</th><td>Fintech, AI systems, Linux, information forensics, primary-source tooling</td></tr>
-        <tr><th>Company</th><td><a href="https://nereus.software" target="_blank" rel="noopener noreferrer">nereus.software</a></td></tr>
-        <tr><th>X / Twitter</th><td><a href="https://x.com/nereus_inc" target="_blank" rel="noopener noreferrer">@nereus_inc</a></td></tr>
-        <tr><th>GitHub</th><td><a href="https://github.com/TylerGilman" target="_blank" rel="noopener noreferrer">github.com/TylerGilman</a></td></tr>
-        <tr><th>Feeds</th><td><a href="/rss.xml">rss.xml</a> · <a href="/sitemap.xml">sitemap.xml</a></td></tr>
-      </tbody>
-    </table>
   </section>
 
   <section id="papers">
-    <div class="section-bar">
-      <h2>01 · Papers &amp; Primary-Source Investigations</h2>
-      <span class="section-meta">COUNT: {len(papers)} · ALL CITATIONS PROGRAMMATICALLY VERIFIED AGAINST SQLITE</span>
-    </div>
-    <div class="table-wrap">
-      <table class="data-grid">
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Doc ID</th>
-            <th>Title &amp; Abstract</th>
-            <th>Corpus / Proof</th>
-            <th>Access</th>
-          </tr>
-        </thead>
-        <tbody>
-          {"".join(paper_rows)}
-        </tbody>
-      </table>
-    </div>
+    <h2 class="section-heading">Writing</h2>
+    <ul class="paper-list">
+      {"".join(paper_items)}
+    </ul>
   </section>
 
   <section id="archives">
-    <div class="section-bar">
-      <h2>02 · Live Public Archives &amp; Direct Endpoints</h2>
-      <span class="section-meta">FLAT INDEX · HOST: usaid.tylergilman.com · 248 DOCS / 1.15 GB</span>
-    </div>
-    <div class="table-wrap">
-      <table class="data-grid">
-        <thead>
-          <tr>
-            <th>Endpoint</th>
-            <th>Status</th>
-            <th>Indexed Scope</th>
-            <th>Description</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td class="mono"><a href="https://usaid.tylergilman.com/" target="_blank" rel="noopener noreferrer">usaid.tylergilman.com/</a></td>
-            <td><span class="tok tok-live">LIVE</span></td>
-            <td class="mono">248 docs · 2,188 pp · 6,094 vec</td>
-            <td>Hybrid FTS5 + semantic vector search with split-pane PDF.js, XLSX, and timestamped MP4 webinar viewer.</td>
-          </tr>
-          <tr>
-            <td class="mono"><a href="https://usaid.tylergilman.com/requests" target="_blank" rel="noopener noreferrer">/requests</a></td>
-            <td><span class="tok tok-alert">AUDIT</span></td>
-            <td class="mono">188 asks → 188 outcomes</td>
-            <td>Full-corpus platform-request ledger proving 24.5% confirmed enforcement compliance vs. 0.0% unblocking.</td>
-          </tr>
-          <tr>
-            <td class="mono"><a href="https://usaid.tylergilman.com/redactions" target="_blank" rel="noopener noreferrer">/redactions</a></td>
-            <td><span class="tok tok-alert">FORENSICS</span></td>
-            <td class="mono">2,097 boxes · 45 twin diffs</td>
-            <td>Automated vector/raster redaction scan (2,073 PII excluded; 24 substantive) and 12 unredacted twin-doc pairs.</td>
-          </tr>
-          <tr>
-            <td class="mono"><a href="https://usaid.tylergilman.com/spending" target="_blank" rel="noopener noreferrer">/spending</a></td>
-            <td><span class="tok">LEDGER</span></td>
-            <td class="mono">134 records · 67 grantees</td>
-            <td>Verbatim-cited dollar commitments across 25 PDFs ($580.34M targeted MDM activity sheet; disambiguated from macro baselines).</td>
-          </tr>
-          <tr>
-            <td class="mono"><a href="https://usaid.tylergilman.com/analytics" target="_blank" rel="noopener noreferrer">/analytics</a></td>
-            <td><span class="tok">SERIES</span></td>
-            <td class="mono">2013–2024 time series</td>
-            <td>Before/after <em>Missouri v. Biden</em> metrics (23.8× legal-guardrail surge) and GDI internal engagement cliff.</td>
-          </tr>
-          <tr>
-            <td class="mono"><a href="https://usaid.tylergilman.com/timeline" target="_blank" rel="noopener noreferrer">/timeline</a> · <a href="https://usaid.tylergilman.com/meetings" target="_blank" rel="noopener noreferrer">/meetings</a> · <a href="https://usaid.tylergilman.com/network" target="_blank" rel="noopener noreferrer">/network</a></td>
-            <td><span class="tok">GRAPH</span></td>
-            <td class="mono">197 meetings · 1,638 entities · 60 alignments</td>
-            <td>Chronological event alignments against 33 public milestones, meeting logs, and entity co-occurrence graph.</td>
-          </tr>
-          <tr>
-            <td class="mono"><a href="https://usaid.tylergilman.com/findings" target="_blank" rel="noopener noreferrer">/findings</a> · <a href="https://usaid.tylergilman.com/status" target="_blank" rel="noopener noreferrer">/status</a></td>
-            <td><span class="tok">TELEMETRY</span></td>
-            <td class="mono">SQLite live stats</td>
-            <td>Complete technical findings report and live index integrity / citation verification telemetry.</td>
-          </tr>
-        </tbody>
-      </table>
+    <h2 class="section-heading">Public Source Archive</h2>
+    <div class="archive-box">
+      <h3><a href="https://usaid.tylergilman.com/" target="_blank" rel="noopener noreferrer">USAID Files Archive (usaid.tylergilman.com)</a></h3>
+      <p>
+        Full-text and semantic search across all 248 documents (2,188 pages, 891 emails, 188 platform requests,
+        and 2,097 visual redaction boxes) released on USAID.gov in November 2026.
+      </p>
+      <div class="archive-links">
+        <a href="https://usaid.tylergilman.com/" target="_blank" rel="noopener noreferrer">Search Archive</a>
+        <a href="https://usaid.tylergilman.com/requests" target="_blank" rel="noopener noreferrer">Platform Requests</a>
+        <a href="https://usaid.tylergilman.com/redactions" target="_blank" rel="noopener noreferrer">Redactions</a>
+        <a href="https://usaid.tylergilman.com/spending" target="_blank" rel="noopener noreferrer">Spending</a>
+        <a href="https://usaid.tylergilman.com/timeline" target="_blank" rel="noopener noreferrer">Timeline</a>
+      </div>
     </div>
   </section>
 </main>"""
