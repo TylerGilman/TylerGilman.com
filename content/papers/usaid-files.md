@@ -1,10 +1,10 @@
 ---
 title: "\"Keep It Out of the Washington Post\": USAID's Paid \"Volunteer\" Flaggers at Meta and YouTube"
-subtitle: "USAID could not look like it was directly reporting speech. Internal records show it worked Meta and YouTube's C-suite instead, gatekeeping who entered their closed flagging queues and funding the 'volunteer' flaggers inside them."
+subtitle: "Inside the unlegislated, bipartisan gray zone where a federal agency used taxpayer aid, private C-suite access, and NDA-shielded third parties to build a moderation pipeline outside public or congressional oversight."
 slug: usaid-files
 date: "2026-11-29"
 badge: "Primary-Source Investigation"
-summary: "USAID could not look like it was directly reporting speech. Internal records show its leadership worked Meta and YouTube's C-suite privately, gatekept who entered closed flagging queues right as YouTube locked out public volunteers, and funded the 'volunteer' flaggers inside them."
+summary: "Inside the unlegislated, bipartisan gray zone where a federal agency used taxpayer aid, private C-suite access, and NDA-shielded third parties to build a moderation pipeline outside public or congressional oversight."
 archive_url: "https://usaid.tylergilman.com"
 archive_label: "usaid.tylergilman.com"
 ---
