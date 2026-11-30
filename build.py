@@ -335,7 +335,7 @@ def layout_html(
   <meta name="twitter:title" content="{t_esc}">
   <meta name="twitter:description" content="{d_esc}">
   <link rel="alternate" type="application/rss+xml" title="{SITE_TITLE} RSS" href="/rss.xml">
-  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/style.css?v=2">
 </head>
 <body>
   <header class="site-header">
