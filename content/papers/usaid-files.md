@@ -1,10 +1,10 @@
 ---
 title: "'Keep It Out of the Washington Post': Inside USAID's Hidden Pipeline Into Meta and YouTube"
-subtitle: "Internal records show USAID leaders met privately with tech executives, worked to stay 'not part of the conversation,' and steered funded NGOs, including Texty.org, into closed flagging queues right as YouTube locked out the public."
+subtitle: "USAID could not look like it was directly reporting speech. Internal records show it worked Meta and YouTube's C-suite instead, gatekeeping who entered their closed flagging queues and funding the 'volunteer' flaggers inside them."
 slug: usaid-files
 date: "2026-11-29"
 badge: "Primary-Source Investigation"
-summary: "Internal records show USAID leaders met privately with Meta and YouTube executives, killed a public summary of a June 2024 Nick Clegg meeting, and steered funded NGOs, including Texty.org, into closed flagging queues right as YouTube locked out public volunteers."
+summary: "USAID could not look like it was directly reporting speech. Internal records show its leadership worked Meta and YouTube's C-suite privately, gatekept who entered closed flagging queues right as YouTube locked out public volunteers, and funded the 'volunteer' flaggers inside them."
 archive_url: "https://usaid.tylergilman.com"
 archive_label: "usaid.tylergilman.com"
 ---
@@ -13,7 +13,7 @@ In late November 2026, the U.S. government relaunched `USAID.gov` with 248 inter
 
 Almost nobody actually read all 248 files or tracked down the external policy reports cited inside them. When I indexed every page, email, meeting log, redaction box, and video transcript into a public searchable archive at [usaid.tylergilman.com](https://usaid.tylergilman.com), a far sharper and less partisan picture emerged. Every factual claim below links directly to its exact source page in that archive.
 
-USAID rarely needed to issue crude takedown orders to shape online speech. Instead, its senior leadership built something quieter and harder to audit: private C-suite relationships with Meta and YouTube, paired with an institutional gatekeeper role deciding which taxpayer-funded NGOs entered the platforms' closed content-flagging queues.
+USAID could not afford to look like it was directly reporting speech or pressuring platforms to remove content. Instead, its leadership built a quieter workaround: working Meta and YouTube's C-suite privately, nominating and gatekeeping which organizations entered the platforms' closed flagging programs, funding the staff time of those supposedly independent "volunteer" flaggers, and then stepping back *"so we are not part of the conversation."*
 
 ## Behind Closed Doors With Meta and YouTube
 
