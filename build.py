@@ -488,6 +488,7 @@ def build_home_page(papers: list[dict[str, Any]], build_meta: dict[str, str]) ->
       </p>
       <div class="archive-links">
         <a href="https://usaid.tylergilman.com/" target="_blank" rel="noopener noreferrer">Search Archive</a>
+        <a href="https://usaid.tylergilman.com/meetings?group=csuite" target="_blank" rel="noopener noreferrer">C-Suite Meetings</a>
         <a href="https://usaid.tylergilman.com/requests" target="_blank" rel="noopener noreferrer">Platform Requests</a>
         <a href="https://usaid.tylergilman.com/redactions" target="_blank" rel="noopener noreferrer">Redactions</a>
         <a href="https://usaid.tylergilman.com/spending" target="_blank" rel="noopener noreferrer">Spending</a>
