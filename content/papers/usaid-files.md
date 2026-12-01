@@ -1,6 +1,6 @@
 ---
 title: "\"If Not Us, Then Who?\": How USAID Wired Paid \"Volunteer\" Flaggers Into YouTube and Meta"
-subtitle: "Inside the unlegislated, bipartisan gray zone where a federal agency used taxpayer aid, private C-suite access, and third parties to build an unsupervised moderation pipeline."
+subtitle: "Inside the unlegislated gray zone where a federal agency used taxpayer aid, private C-suite access, and NDA-shielded third parties to moderate speech on social media."
 slug: usaid-files
 date: "2026-11-29"
 badge: "Primary-Source Investigation"
