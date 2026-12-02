@@ -1,10 +1,10 @@
 ---
 title: "\"If Not Us, Then Who?\": How USAID Enlisted Paid \"Volunteer\" Flaggers Into YouTube and Meta"
-subtitle: "Unregulated, bipartisan gray area: How a federal agency used foreign aid dollars, private C-suite access, and third parties to establish an unsupervised content-moderation pipeline."
+subtitle: "Inside the unlegislated gray zone where a federal agency used taxpayer aid, private C-suite access, and NDA-shielded third parties to moderate speech on social media."
 slug: usaid-files
 date: "2026-11-29"
 badge: "Primary-Source Investigation"
-summary: "Unregulated, bipartisan gray area: How a federal agency used foreign aid dollars, private C-suite access, and third parties to establish an unsupervised content-moderation pipeline."
+summary: "Inside the unlegislated gray zone where a federal agency used taxpayer aid, private C-suite access, and NDA-shielded third parties to moderate speech on social media."
 archive_url: "https://usaid.tylergilman.com"
 archive_label: "usaid.tylergilman.com"
 ---
