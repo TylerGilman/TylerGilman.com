@@ -15,7 +15,7 @@ Fourteen months later, in May 2022, YouTube shut individual volunteers out of it
 
 In late November 2026, the U.S. government relaunched `USAID.gov` with 248 internal records from 2013 to 2024 (242 PDFs, 3 spreadsheets, and 3 training videos), and coverage split within days into two scripts. Conservative outlets focused on a killed Nick Clegg readout, a lawyer's *"Keep it out of the Washington Post"* slide, and *"censorship regime"* headlines. Within 24 hours of the dump, former USAID Administrator Samantha Power dismissed the release to *Devex* as *"248 cherry-picked files"* and a *"baffling hodge-podge"*, while legacy press focused on the politics and staff-exposure risks of rebooting the site.[^6] Almost nobody read all 248 files, transcribed the more than two and a half hours of internal video, or tracked down the external policy reports cited inside them.
 
-I indexed the entire release and 43 cited policy PDFs into a public searchable archive at [usaid.tylergilman.com](https://usaid.tylergilman.com). Without a mandate from Congress, USAID built a backchannel with Big Tech that let the agency shape online speech through taxpayer-funded "volunteers" while keeping its own hands clean, stepping back *"so we are not part of the conversation."*[^7]
+I indexed the entire release and 43 cited policy PDFs into a public searchable archive at [usaid.tylergilman.com](https://usaid.tylergilman.com). USAID built a closed-door backchannel with Big Tech to shape online speech through taxpayer-funded "volunteers," circumventing public accountability and letting officials step back *"so we are not part of the conversation."*[^7]
 
 ## How an Aid Agency Built a Pipeline to Silicon Valley
 
